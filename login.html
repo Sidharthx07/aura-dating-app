@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aura — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0a0612; }
+    .auth-page-wrap { width: 100%; max-width: 420px; padding: 1rem; }
+    .auth-logo { font-size: 2rem; font-weight: 800; letter-spacing: 0.12em; text-align: center; margin-bottom: 2rem; background: linear-gradient(135deg,#9d4eff,#ff4fa0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .auth-box { padding: 2.5rem 2rem; border-radius: 24px; border: 1px solid rgba(157,78,255,0.25); background: rgba(15,10,30,0.95); backdrop-filter: blur(20px); }
+    .auth-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.75rem; background: rgba(255,255,255,0.05); border-radius: 12px; padding: 4px; }
+    .auth-tab { flex: 1; padding: 0.55rem; border: none; border-radius: 10px; background: transparent; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; }
+    .auth-tab.active { background: linear-gradient(135deg,#9d4eff,#ff4fa0); color: #fff; }
+    .auth-field { margin-bottom: 0.85rem; }
+    .auth-field input { width: 100%; padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid rgba(157,78,255,0.2); background: rgba(255,255,255,0.05); color: #fff; font-size: 0.95rem; outline: none; box-sizing: border-box; transition: border-color 0.2s; font-family: inherit; }
+    .auth-field input:focus { border-color: #9d4eff; }
+    .auth-field input::placeholder { color: rgba(255,255,255,0.35); }
+    .auth-error { color: #ff4fa0; font-size: 0.85rem; min-height: 1.2rem; margin-bottom: 0.5rem; text-align: center; }
+    .auth-submit { width: 100%; margin-top: 0.25rem; padding: 0.85rem; border: none; border-radius: 12px; background: linear-gradient(135deg,#9d4eff,#ff4fa0); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; transition: opacity 0.2s, transform 0.15s; font-family: inherit; }
+    .auth-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+    .auth-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .auth-divider { text-align: center; margin: 1.25rem 0 0; color: rgba(255,255,255,0.35); font-size: 0.85rem; }
+    .auth-divider a { color: #9d4eff; text-decoration: none; }
+    .auth-divider a:hover { text-decoration: underline; }
+    .bg-orbs { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15; }
+    .orb-1 { width: 400px; height: 400px; background: #9d4eff; top: -100px; left: -100px; }
+    .orb-2 { width: 350px; height: 350px; background: #ff4fa0; bottom: -80px; right: -80px; }
+    .auth-page-wrap { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+  <div class="auth-page-wrap">
+    <div class="auth-logo">✦ AURA</div>
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Log In</button>
+        <button class="auth-tab" data-tab="register">Sign Up</button>
+      </div>
+
+      <form id="auth-form">
+        <div class="auth-field" id="field-name" style="display:none">
+          <input type="text" id="auth-name" placeholder="Your name" autocomplete="name"/>
+        </div>
+        <div class="auth-field" id="field-age" style="display:none">
+          <input type="number" id="auth-age" placeholder="Age" min="18" max="99"/>
+        </div>
+        <div class="auth-field" id="field-city" style="display:none">
+          <input type="text" id="auth-city" placeholder="City (optional)"/>
+        </div>
+        <div class="auth-field">
+          <input type="email" id="auth-email" placeholder="Email" required autocomplete="email"/>
+        </div>
+        <div class="auth-field">
+          <input type="password" id="auth-password" placeholder="Password" required autocomplete="current-password"/>
+        </div>
+        <div class="auth-error" id="auth-error"></div>
+        <button type="submit" class="auth-submit" id="auth-submit">Log In</button>
+      </form>
+
+      <div class="auth-divider">
+        <span id="auth-switch-text">Don't have an account? </span>
+        <a href="#" id="auth-switch-link">Sign Up</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="cursor.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (localStorage.getItem('aura_token')) {
+      window.location.href = '/dashboard.html';
+    }
+
+    let mode = 'login';
+
+    const tabs = document.querySelectorAll('.auth-tab');
+    const fieldName = document.getElementById('field-name');
+    const fieldAge = document.getElementById('field-age');
+    const fieldCity = document.getElementById('field-city');
+    const submitBtn = document.getElementById('auth-submit');
+    const switchLink = document.getElementById('auth-switch-link');
+    const switchText = document.getElementById('auth-switch-text');
+    const errEl = document.getElementById('auth-error');
+
+    function setMode(m) {
+      mode = m;
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === m));
+      const isReg = m === 'register';
+      fieldName.style.display = isReg ? 'block' : 'none';
+      fieldAge.style.display = isReg ? 'block' : 'none';
+      fieldCity.style.display = isReg ? 'block' : 'none';
+      submitBtn.textContent = isReg ? 'Create Account' : 'Log In';
+      switchText.textContent = isReg ? 'Already have an account? ' : "Don't have an account? ";
+      switchLink.textContent = isReg ? 'Log In' : 'Sign Up';
+      errEl.textContent = '';
+    }
+
+    tabs.forEach(t => t.addEventListener('click', () => setMode(t.dataset.tab)));
+    switchLink.addEventListener('click', (e) => { e.preventDefault(); setMode(mode === 'login' ? 'register' : 'login'); });
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errEl.textContent = '';
+      submitBtn.disabled = true;
+
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+
+      try {
+        let result;
+        if (mode === 'login') {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          result = await res.json();
+          if (!res.ok) throw new Error(result.error || 'Login failed');
+        } else {
+          const name = document.getElementById('auth-name').value.trim();
+          const age = parseInt(document.getElementById('auth-age').value) || null;
+          const city = document.getElementById('auth-city').value.trim();
+          if (!name) { errEl.textContent = 'Name is required'; submitBtn.disabled = false; return; }
+          const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, name, age, city })
+          });
+          result = await res.json();
+          if (!res.ok) throw new Error(result.error || 'Registration failed');
+        }
+        localStorage.setItem('aura_token', result.token);
+        localStorage.setItem('aura_user_id', String(result.userId));
+        window.location.href = '/dashboard.html';
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aura — Discover</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: #0a0612; color: #fff; font-family: 'Inter', sans-serif; display: flex; flex-direction: column; }
+
+    /* NAV */
+    .app-nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.07); background: rgba(10,6,18,0.95); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; }
+    .app-nav .logo { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.1em; background: linear-gradient(135deg,#9d4eff,#ff4fa0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+    .nav-tabs { display: flex; gap: 0.25rem; }
+    .nav-tab { padding: 0.5rem 1rem; border-radius: 10px; border: none; background: transparent; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 0.9rem; font-weight: 500; text-decoration: none; transition: all 0.2s; font-family: inherit; display: flex; align-items: center; gap: 0.4rem; }
+    .nav-tab:hover, .nav-tab.active { background: rgba(157,78,255,0.15); color: #fff; }
+    .nav-tab.active { color: #9d4eff; }
+    .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+    .btn-logout { padding: 0.45rem 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 0.85rem; font-family: inherit; transition: all 0.2s; }
+    .btn-logout:hover { border-color: #ff4fa0; color: #ff4fa0; }
+
+    /* MAIN */
+    .main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1rem; }
+    .deck-title { font-size: 1.1rem; font-weight: 600; color: rgba(255,255,255,0.6); margin-bottom: 1.5rem; text-align: center; }
+
+    /* FILTER BAR */
+    .filter-bar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; justify-content: center; }
+    .filter-pill { padding: 0.45rem 1.1rem; border-radius: 100px; border: 1.5px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.55); font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; white-space: nowrap; }
+    .filter-pill:hover { border-color: rgba(157,78,255,0.5); color: #fff; background: rgba(157,78,255,0.08); }
+    .filter-pill.active { background: linear-gradient(135deg,#9d4eff,#ff4fa0); border-color: transparent; color: #fff; box-shadow: 0 4px 18px rgba(157,78,255,0.35); }
+    .filter-pill.rainbow { background: linear-gradient(135deg,#ff0080,#ff8c00,#ffd700,#00e676,#00b0ff,#9d4eff); border-color: transparent; color: #fff; }
+    .filter-pill.rainbow.active { box-shadow: 0 4px 18px rgba(157,78,255,0.5); opacity: 1; }
+    .filter-pill.rainbow:not(.active) { background: rgba(255,255,255,0.04); border: 1.5px solid; border-image: linear-gradient(135deg,#ff0080,#9d4eff) 1; color: rgba(255,255,255,0.7); }
+
+    /* SWIPE STACK */
+    #swipe-stack { position: relative; width: 340px; height: 480px; }
+    .swipe-card { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; cursor: grab; user-select: none; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    .swipe-card:active { cursor: grabbing; }
+    .swipe-card-img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .swipe-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 55%); }
+    .swipe-card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 1.25rem; }
+    .swipe-card-info h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .swipe-card-info .location { font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-bottom: 0.5rem; }
+    .swipe-card-info .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .swipe-card-info .tags span { padding: 0.2rem 0.6rem; border-radius: 20px; background: rgba(255,255,255,0.15); font-size: 0.75rem; backdrop-filter: blur(4px); }
+    .swipe-match-pct { position: absolute; top: 1rem; right: 1rem; background: linear-gradient(135deg,#9d4eff,#ff4fa0); padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+    .swipe-label { position: absolute; top: 1.5rem; padding: 0.4rem 1rem; border-radius: 8px; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.08em; opacity: 0; pointer-events: none; border: 3px solid; }
+    .like-label { left: 1.5rem; color: #22c55e; border-color: #22c55e; transform: rotate(-15deg); }
+    .nope-label { right: 1.5rem; color: #ff4fa0; border-color: #ff4fa0; transform: rotate(15deg); }
+    .empty-deck { text-align: center; color: rgba(255,255,255,0.4); padding: 3rem 1rem; }
+    .empty-deck .emoji { font-size: 3rem; margin-bottom: 1rem; }
+
+    /* CONTROLS */
+    .swipe-controls { display: flex; align-items: center; gap: 1.25rem; margin-top: 2rem; }
+    .ctrl-btn { width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; transition: transform 0.15s, box-shadow 0.15s; }
+    .ctrl-btn:hover { transform: scale(1.1); }
+    .ctrl-nope { background: rgba(255,75,160,0.15); border: 2px solid rgba(255,75,160,0.4); }
+    .ctrl-nope:hover { background: rgba(255,75,160,0.25); box-shadow: 0 0 20px rgba(255,75,160,0.3); }
+    .ctrl-super { width: 48px; height: 48px; background: rgba(0,229,255,0.15); border: 2px solid rgba(0,229,255,0.4); }
+    .ctrl-super:hover { background: rgba(0,229,255,0.25); box-shadow: 0 0 20px rgba(0,229,255,0.3); }
+    .ctrl-like { background: rgba(34,197,94,0.15); border: 2px solid rgba(34,197,94,0.4); }
+    .ctrl-like:hover { background: rgba(34,197,94,0.25); box-shadow: 0 0 20px rgba(34,197,94,0.3); }
+
+    /* MATCH OVERLAY */
+    #match-overlay { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); }
+    #match-overlay.active { display: flex; }
+    .match-box { text-align: center; padding: 3rem 2rem; border-radius: 28px; border: 1px solid rgba(157,78,255,0.3); background: rgba(15,10,30,0.95); max-width: 360px; width: 90%; }
+    .match-box h2 { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg,#9d4eff,#ff4fa0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+    .match-box p { color: rgba(255,255,255,0.6); margin-bottom: 1.5rem; }
+    .match-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+    .match-actions button { padding: 0.7rem 1.4rem; border-radius: 12px; border: none; cursor: pointer; font-size: 0.95rem; font-weight: 600; font-family: inherit; transition: opacity 0.2s; }
+    .btn-message { background: linear-gradient(135deg,#9d4eff,#ff4fa0); color: #fff; }
+    .btn-keep { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2) !important; }
+    canvas#confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10000; }
+  </style>
+</head>
+<body>
+
+  <nav class="app-nav">
+    <a href="/index.html" class="logo">✦ AURA</a>
+    <div class="nav-tabs">
+      <a href="/dashboard.html" class="nav-tab active">🔥 Discover</a>
+      <a href="/matches.html" class="nav-tab">💫 Matches</a>
+      <a href="/profile.html" class="nav-tab">👤 Profile</a>
+    </div>
+    <div class="nav-right">
+      <button class="btn-logout" data-action="logout">Log Out</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="deck-title">Who's your vibe today?</div>
+
+    <!-- Gender / preference filter -->
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-pill active" data-gender="everyone">🌍 Everyone</button>
+      <button class="filter-pill" data-gender="woman">👩 Women</button>
+      <button class="filter-pill" data-gender="man">👨 Men</button>
+      <button class="filter-pill" data-gender="non-binary">🌸 Non-binary</button>
+      <button class="filter-pill" data-gender="transgender">⚧ Trans</button>
+      <button class="filter-pill" data-gender="genderfluid">💜 Genderfluid</button>
+      <button class="filter-pill rainbow" data-gender="lgbtq">🏳️‍🌈 LGBTQ+</button>
+    </div>
+
+    <div id="swipe-stack">
+      <div class="empty-deck"><div class="emoji">✨</div><p>Loading profiles...</p></div>
+    </div>
+    <div class="swipe-controls">
+      <button class="ctrl-btn ctrl-nope" id="swipe-left" title="Pass">✕</button>
+      <button class="ctrl-btn ctrl-super" id="swipe-super" title="Super Like">⭐</button>
+      <button class="ctrl-btn ctrl-like" id="swipe-right" title="Like">♥</button>
+    </div>
+  </main>
+
+  <!-- Match overlay -->
+  <div id="match-overlay">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="match-box">
+      <h2>It's a Match! 🎉</h2>
+      <p>You and <strong id="match-name"></strong> liked each other!</p>
+      <div class="match-actions">
+        <button class="btn-message" id="match-msg-btn">💬 Send Message</button>
+        <button class="btn-keep" onclick="closeMatch()">Keep Swiping</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="cursor.js"></script>
+  <script src="auth-guard.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error('not authed');
+
+    let profiles = [];
+    let currentIndex = 0;
+    let cards = [];
+    let activeGender = 'everyone'; // will be overridden by user's looking_for
+
+    // ── 1. Load user preference, set active pill, then load profiles ──
+    async function init() {
+      try {
+        const me = await apiFetch('GET', '/profiles/me');
+        activeGender = me.looking_for || 'everyone';
+      } catch { /* keep default */ }
+
+      // Highlight the matching pill (or none if no match)
+      document.querySelectorAll('.filter-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.gender === activeGender);
+      });
+
+      loadProfiles();
+    }
+
+    // ── 2. Filter pill override ──
+    document.getElementById('filter-bar').addEventListener('click', e => {
+      const pill = e.target.closest('.filter-pill');
+      if (!pill) return;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeGender = pill.dataset.gender;
+      currentIndex = 0;
+      loadProfiles();
+    });
+
+    // ── 3. Fetch profiles using active gender filter ──
+    async function loadProfiles() {
+      document.getElementById('swipe-stack').innerHTML = '<div class="empty-deck"><div class="emoji">✨</div><p>Loading profiles...</p></div>';
+      try {
+        const qs = activeGender !== 'everyone' ? `?gender=${encodeURIComponent(activeGender)}` : '';
+        const data = await apiFetch('GET', `/profiles${qs}`);
+        profiles = (data || []).map(p => ({
+          id: p.id,
+          name: p.name,
+          age: p.age || '?',
+          city: p.city || 'Unknown',
+          img: p.photo_url || `https://i.pravatar.cc/400?u=${p.id}`,
+          tags: Array.isArray(p.tags) ? p.tags : [],
+          match: Math.floor(Math.random() * 15) + 85
+        }));
+      } catch {
+        profiles = [];
+      }
+      renderStack();
+    }
+
+    function buildCard(profile, zIndex) {
+      const card = document.createElement('div');
+      card.className = 'swipe-card';
+      card.style.zIndex = zIndex;
+      card.innerHTML = `
+        <img class="swipe-card-img" src="${profile.img}" alt="${profile.name}" loading="lazy"/>
+        <div class="swipe-card-overlay"></div>
+        <div class="swipe-match-pct">${profile.match}% Match</div>
+        <div class="swipe-label like-label">LIKE</div>
+        <div class="swipe-label nope-label">NOPE</div>
+        <div class="swipe-card-info">
+          <h3>${profile.name}, ${profile.age}</h3>
+          <div class="location">📍 ${profile.city}</div>
+          <div class="tags">${profile.tags.map(t => `<span>${t}</span>`).join('')}</div>
+        </div>`;
+      return card;
+    }
+
+    function renderStack() {
+      const stack = document.getElementById('swipe-stack');
+      stack.innerHTML = '';
+      cards = [];
+      if (profiles.length === 0) {
+        const labels = { everyone: 'anyone', woman: 'women', man: 'men', 'non-binary': 'non-binary people', transgender: 'trans people', genderfluid: 'genderfluid people', lgbtq: 'LGBTQ+ people' };
+        const label = labels[activeGender] || activeGender;
+        stack.innerHTML = `<div class="empty-deck"><div class="emoji">🌈</div><p>No ${label} to show right now.<br/><a href="/profile.html" style="color:#9d4eff">Update your preference</a> or check back later.</p></div>`;
+        return;
+      }
+      const visible = 3;
+      for (let i = Math.min(currentIndex + visible - 1, profiles.length - 1); i >= currentIndex; i--) {
+        const depth = i - currentIndex;
+        const card = buildCard(profiles[i], visible - depth);
+        const scale = 1 - depth * 0.06;
+        const yOffset = depth * 14;
+        card.style.transform = `scale(${scale}) translateY(${yOffset}px)`;
+        card.style.opacity = depth < 3 ? '1' : '0';
+        stack.appendChild(card);
+        cards.push(card);
+      }
+      if (cards.length > 0) initDrag(cards[cards.length - 1], profiles[currentIndex]);
+    }
+
+    function initDrag(card, profile) {
+      let startX = 0, startY = 0, isDragging = false, curX = 0, curY = 0;
+      const likeLabel = card.querySelector('.like-label');
+      const nopeLabel = card.querySelector('.nope-label');
+
+      function onStart(e) {
+        isDragging = true;
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX; startY = pt.clientY;
+        card.style.transition = 'none';
+      }
+      function onMove(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        const pt = e.touches ? e.touches[0] : e;
+        curX = pt.clientX - startX;
+        curY = pt.clientY - startY;
+        const rot = curX * 0.06;
+        card.style.transform = `translate(${curX}px, ${curY}px) rotate(${rot}deg)`;
+        const prog = Math.min(Math.abs(curX) / 150, 1);
+        likeLabel.style.opacity = curX > 30 ? prog * 1.5 : 0;
+        nopeLabel.style.opacity = curX < -30 ? prog * 1.5 : 0;
+        if (cards.length > 1) {
+          const back = cards[cards.length - 2];
+          const t = Math.min(Math.abs(curX) / 120, 1);
+          back.style.transform = `scale(${0.94 + t * 0.06}) translateY(${14 - t * 14}px)`;
+        }
+      }
+      function onEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+        if (curX > 100) doSwipe('right', profile);
+        else if (curX < -100) doSwipe('left', profile);
+        else {
+          card.style.transition = 'transform 0.5s cubic-bezier(0.175,0.885,0.32,1.275)';
+          card.style.transform = 'translate(0,0) rotate(0deg)';
+          likeLabel.style.opacity = 0;
+          nopeLabel.style.opacity = 0;
+        }
+        curX = 0; curY = 0;
+      }
+      card.addEventListener('mousedown', onStart);
+      card.addEventListener('touchstart', onStart, { passive: false });
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('mouseup', onEnd);
+      window.addEventListener('touchend', onEnd);
+    }
+
+    async function doSwipe(direction, profile) {
+      const card = cards[cards.length - 1];
+      const xOut = direction === 'right' ? window.innerWidth : -window.innerWidth;
+      card.style.transition = 'transform 0.45s ease-in, opacity 0.45s';
+      card.style.transform = `translate(${xOut}px, -80px) rotate(${direction === 'right' ? 30 : -30}deg)`;
+      card.style.opacity = '0';
+
+      let matched = false;
+      if (profile.id) {
+        try { const r = await apiFetch('POST', '/swipes', { swiped_id: profile.id, direction }); matched = r?.matched; } catch {}
+      } else if (direction === 'right') {
+        matched = Math.random() > 0.4;
+      }
+
+      setTimeout(() => {
+        currentIndex = (currentIndex + 1) % profiles.length;
+        if (matched && direction !== 'left') showMatch(profile);
+        else renderStack();
+      }, 450);
+    }
+
+    function showMatch(profile) {
+      lastMatchedProfile = profile;
+      document.getElementById('match-name').textContent = profile.name;
+      document.getElementById('match-overlay').classList.add('active');
+      startConfetti();
+      document.getElementById('match-msg-btn').onclick = () => {
+        if (profile.id) window.location.href = `/chat.html?match=${profile.id}&name=${encodeURIComponent(profile.name)}`;
+        else { closeMatch(); window.location.href = '/matches.html'; }
+      };
+    }
+
+    window.closeMatch = function() {
+      document.getElementById('match-overlay').classList.remove('active');
+      renderStack();
+    };
+
+    document.getElementById('swipe-left').addEventListener('click', () => {
+      if (!cards.length) return;
+      doSwipe('left', profiles[currentIndex]);
+    });
+    document.getElementById('swipe-right').addEventListener('click', () => {
+      if (!cards.length) return;
+      doSwipe('right', profiles[currentIndex]);
+    });
+    document.getElementById('swipe-super').addEventListener('click', () => {
+      if (!cards.length) return;
+      const profile = profiles[currentIndex];
+      const card = cards[cards.length - 1];
+      card.style.transition = 'transform 0.45s ease-in, opacity 0.45s';
+      card.style.transform = 'translateY(-120vh) scale(1.1)';
+      card.style.opacity = '0';
+      if (profile.id) apiFetch('POST', '/swipes', { swiped_id: profile.id, direction: 'super' }).catch(() => {});
+      setTimeout(() => { currentIndex = (currentIndex + 1) % profiles.length; showMatch(profile); }, 450);
+    });
+
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const pieces = [];
+      const colors = ['#9d4eff','#ff4fa0','#00e5ff','#ffd166','#22c55e'];
+      for (let i = 0; i < 100; i++) {
+        pieces.push({ x: Math.random() * canvas.width, y: -Math.random() * canvas.height * 0.5, w: Math.random() * 10 + 5, h: Math.random() * 5 + 3, color: colors[Math.floor(Math.random() * colors.length)], rot: Math.random() * Math.PI * 2, rotS: (Math.random() - 0.5) * 0.2, vx: (Math.random() - 0.5) * 4, vy: Math.random() * 3 + 2, op: 1 });
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.op; ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+          p.x += p.vx; p.y += p.vy; p.rot += p.rotS; p.vy += 0.08;
+          if (p.y > canvas.height * 0.8) p.op -= 0.02;
+        });
+        if (pieces.some(p => p.op > 0)) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    init();
+  </script>
+</body>
+</html>

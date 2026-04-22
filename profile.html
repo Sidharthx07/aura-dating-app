@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aura — Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: #0a0612; color: #fff; font-family: 'Inter', sans-serif; }
+
+    .app-nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.07); background: rgba(10,6,18,0.95); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; }
+    .app-nav .logo { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.1em; background: linear-gradient(135deg,#9d4eff,#ff4fa0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+    .nav-tabs { display: flex; gap: 0.25rem; }
+    .nav-tab { padding: 0.5rem 1rem; border-radius: 10px; border: none; background: transparent; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 0.9rem; font-weight: 500; text-decoration: none; transition: all 0.2s; font-family: inherit; }
+    .nav-tab:hover, .nav-tab.active { background: rgba(157,78,255,0.15); color: #fff; }
+    .nav-tab.active { color: #9d4eff; }
+    .btn-logout { padding: 0.45rem 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 0.85rem; font-family: inherit; transition: all 0.2s; }
+    .btn-logout:hover { border-color: #ff4fa0; color: #ff4fa0; }
+
+    .main { max-width: 600px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+    .page-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 2rem; }
+
+    /* ── AVATAR ── */
+    .avatar-section { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; padding: 1.5rem; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+    .avatar-wrap { position: relative; flex-shrink: 0; }
+    .profile-avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(157,78,255,0.5); display: block; }
+    .avatar-edit-btn { position: absolute; bottom: 0; right: 0; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg,#9d4eff,#ff4fa0); border: 2px solid #0a0612; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.75rem; }
+    .avatar-info h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .avatar-info .verified-badge { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: #22c55e; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.25); padding: 0.2rem 0.55rem; border-radius: 20px; margin-top: 0.3rem; }
+    .avatar-info .unverified-badge { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.2rem 0.55rem; border-radius: 20px; margin-top: 0.3rem; }
+
+    /* ── FORM SECTION ── */
+    .form-section { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 1.5rem; margin-bottom: 1.25rem; }
+    .form-section h4 { font-size: 0.82rem; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.1rem; }
+    .form-field { margin-bottom: 1rem; }
+    .form-field:last-child { margin-bottom: 0; }
+    .form-field label { display: block; font-size: 0.82rem; color: rgba(255,255,255,0.5); margin-bottom: 0.35rem; }
+    .form-field input, .form-field textarea, .form-field select { width: 100%; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid rgba(157,78,255,0.2); background: rgba(255,255,255,0.05); color: #fff; font-size: 0.95rem; outline: none; font-family: inherit; transition: border-color 0.2s; }
+    .form-field input:focus, .form-field textarea:focus, .form-field select:focus { border-color: #9d4eff; }
+    .form-field input::placeholder, .form-field textarea::placeholder { color: rgba(255,255,255,0.2); }
+    .form-field textarea { resize: vertical; min-height: 90px; }
+    .form-field select option { background: #1a0f2e; }
+
+    /* ── PHOTO GALLERY ── */
+    .photos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+    .photo-slot { aspect-ratio: 1; border-radius: 14px; overflow: hidden; position: relative; border: 2px dashed rgba(157,78,255,0.25); background: rgba(255,255,255,0.03); cursor: pointer; transition: border-color 0.2s; }
+    .photo-slot:hover { border-color: rgba(157,78,255,0.5); }
+    .photo-slot.filled { border-style: solid; border-color: rgba(157,78,255,0.3); }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-slot .slot-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 0.4rem; color: rgba(255,255,255,0.25); font-size: 0.75rem; }
+    .photo-slot .slot-placeholder span { font-size: 1.5rem; }
+    .photo-slot .remove-photo { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,75,160,0.85); border: none; color: #fff; font-size: 0.7rem; cursor: pointer; display: none; align-items: center; justify-content: center; }
+    .photo-slot.filled:hover .remove-photo { display: flex; }
+    .photo-slot.main-slot { grid-column: span 1; }
+    .main-label { position: absolute; bottom: 5px; left: 5px; background: linear-gradient(135deg,#9d4eff,#ff4fa0); font-size: 0.65rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 6px; }
+    .photos-hint { font-size: 0.78rem; color: rgba(255,255,255,0.3); margin-top: 0.6rem; }
+
+    /* ── TAGS ── */
+    .tags-input-wrap { display: flex; gap: 0.5rem; }
+    .tags-input-wrap input { flex: 1; }
+    .btn-add-tag { padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid rgba(157,78,255,0.3); background: rgba(157,78,255,0.1); color: #9d4eff; cursor: pointer; font-size: 0.9rem; font-family: inherit; transition: all 0.2s; white-space: nowrap; }
+    .btn-add-tag:hover { background: rgba(157,78,255,0.2); }
+    .tags-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    .tag-chip { display: flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.65rem; border-radius: 20px; background: rgba(157,78,255,0.2); border: 1px solid rgba(157,78,255,0.3); font-size: 0.8rem; }
+    .tag-chip button { background: none; border: none; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 0.9rem; line-height: 1; padding: 0; }
+    .tag-chip button:hover { color: #ff4fa0; }
+
+    /* ── ID VERIFICATION ── */
+    .verify-section { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 1.5rem; margin-bottom: 1.25rem; }
+    .verify-section h4 { font-size: 0.82rem; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.1rem; }
+    .verify-done { display: flex; align-items: center; gap: 1rem; padding: 1rem; border-radius: 14px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); }
+    .verify-done .v-icon { font-size: 2rem; }
+    .verify-done h5 { font-size: 0.95rem; font-weight: 600; color: #22c55e; margin-bottom: 0.2rem; }
+    .verify-done p { font-size: 0.8rem; color: rgba(255,255,255,0.45); }
+    .btn-remove-verify { margin-top: 0.75rem; padding: 0.45rem 1rem; border-radius: 10px; border: 1px solid rgba(255,75,160,0.35); background: rgba(255,75,160,0.08); color: #ff4fa0; font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+    .btn-remove-verify:hover { background: rgba(255,75,160,0.18); border-color: #ff4fa0; }
+    .btn-remove-verify:disabled { opacity: 0.45; cursor: not-allowed; }
+    .verify-form { display: flex; flex-direction: column; gap: 1rem; }
+    .doc-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .doc-option { padding: 0.85rem; border-radius: 14px; border: 2px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); cursor: pointer; text-align: center; transition: all 0.2s; }
+    .doc-option:hover { border-color: rgba(157,78,255,0.4); }
+    .doc-option.selected { border-color: #9d4eff; background: rgba(157,78,255,0.1); }
+    .doc-option .doc-icon { font-size: 1.6rem; margin-bottom: 0.3rem; }
+    .doc-option .doc-name { font-size: 0.82rem; font-weight: 500; color: rgba(255,255,255,0.7); }
+    .verify-note { font-size: 0.78rem; color: rgba(255,255,255,0.35); line-height: 1.5; padding: 0.75rem; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+    .verify-btn { padding: 0.8rem; border-radius: 12px; border: none; background: linear-gradient(135deg,#9d4eff,#ff4fa0); color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.2s; }
+    .verify-btn:hover { opacity: 0.88; }
+    .verify-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .verify-error { font-size: 0.82rem; color: #ff4fa0; min-height: 1rem; }
+
+    /* ── SAVE ── */
+    .save-btn { width: 100%; padding: 0.9rem; border-radius: 14px; border: none; background: linear-gradient(135deg,#9d4eff,#ff4fa0); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.2s, transform 0.15s; margin-top: 0.5rem; }
+    .save-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .save-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .save-msg { text-align: center; font-size: 0.85rem; margin-top: 0.75rem; min-height: 1.2rem; }
+    .save-msg.success { color: #22c55e; }
+    .save-msg.error { color: #ff4fa0; }
+
+    /* hidden file input */
+    #file-input { display: none; }
+  </style>
+</head>
+<body>
+
+  <nav class="app-nav">
+    <a href="/index.html" class="logo">✦ AURA</a>
+    <div class="nav-tabs">
+      <a href="/dashboard.html" class="nav-tab">🔥 Discover</a>
+      <a href="/matches.html" class="nav-tab">💫 Matches</a>
+      <a href="/profile.html" class="nav-tab active">👤 Profile</a>
+    </div>
+    <div>
+      <button class="btn-logout" data-action="logout">Log Out</button>
+    </div>
+  </nav>
+
+  <!-- hidden file input for all photo uploads -->
+  <input type="file" id="file-input" accept="image/*"/>
+
+  <main class="main">
+    <h1 class="page-title">Your Profile</h1>
+
+    <!-- Avatar -->
+    <div class="avatar-section">
+      <div class="avatar-wrap">
+        <img class="profile-avatar" id="profile-avatar" src="https://i.pravatar.cc/200?img=1" alt=""/>
+        <div class="avatar-edit-btn" id="avatar-edit-btn" title="Change profile picture">✏️</div>
+      </div>
+      <div class="avatar-info">
+        <h3 id="display-name">Loading...</h3>
+        <div id="verify-badge"></div>
+      </div>
+    </div>
+
+    <form id="profile-form">
+
+      <!-- Basic Info -->
+      <div class="form-section">
+        <h4>Basic Info</h4>
+        <div class="form-field">
+          <label>Name</label>
+          <input type="text" id="f-name" placeholder="Your name" required/>
+        </div>
+        <div class="form-field">
+          <label>Age</label>
+          <input type="number" id="f-age" placeholder="Age" min="18" max="99"/>
+        </div>
+        <div class="form-field">
+          <label>City</label>
+          <input type="text" id="f-city" placeholder="Your city"/>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="form-section">
+        <h4>About You</h4>
+        <div class="form-field">
+          <label>Bio</label>
+          <textarea id="f-bio" placeholder="Tell people about yourself..."></textarea>
+        </div>
+      </div>
+
+      <!-- Identity & Preferences -->
+      <div class="form-section">
+        <h4>Identity &amp; Preferences</h4>
+        <div class="form-field">
+          <label>I identify as</label>
+          <select id="f-gender">
+            <option value="man">Man</option>
+            <option value="woman">Woman</option>
+            <option value="non-binary">Non-binary</option>
+            <option value="transgender">Transgender</option>
+            <option value="genderfluid">Genderfluid</option>
+            <option value="other">Prefer not to say</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>I’m interested in</label>
+          <select id="f-looking-for">
+            <option value="everyone">Everyone — Open to all</option>
+            <option value="woman">Women</option>
+            <option value="man">Men</option>
+            <option value="non-binary">Non-binary people</option>
+            <option value="transgender">Transgender people</option>
+            <option value="genderfluid">Genderfluid people</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Photos -->
+      <div class="form-section">
+        <h4>Photos <span style="color:rgba(255,255,255,0.3);font-weight:400;text-transform:none;letter-spacing:0">(up to 5)</span></h4>
+        <div class="photos-grid" id="photos-grid"></div>
+        <p class="photos-hint">First photo is your main profile picture. Click any slot to upload.</p>
+      </div>
+
+      <!-- Interests -->
+      <div class="form-section">
+        <h4>Interests</h4>
+        <div class="form-field">
+          <div class="tags-input-wrap">
+            <input type="text" id="tag-input" placeholder="Add an interest (e.g. Travel)"/>
+            <button type="button" class="btn-add-tag" id="add-tag-btn">+ Add</button>
+          </div>
+          <div class="tags-list" id="tags-list"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="save-btn" id="save-btn">Save Changes</button>
+      <div class="save-msg" id="save-msg"></div>
+    </form>
+
+    <!-- ID Verification -->
+    <div class="verify-section" style="margin-top:1.25rem">
+      <h4>🛡️ Identity Verification</h4>
+      <div id="verify-content">
+        <div style="text-align:center;color:rgba(255,255,255,0.35);padding:1rem">Loading...</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="cursor.js"></script>
+  <script src="auth-guard.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error('not authed');
+
+    const MAX_PHOTOS = 5;
+    let photos = [];   // array of base64 or URLs
+    let tags = [];
+    let activeSlotIndex = null;
+    let isVerified = false;
+
+    // ── TAGS ──
+    function renderTags() {
+      const list = document.getElementById('tags-list');
+      list.innerHTML = tags.map((t, i) => `
+        <div class="tag-chip">
+          <span>${t}</span>
+          <button type="button" data-i="${i}">✕</button>
+        </div>`).join('');
+      list.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => { tags.splice(parseInt(btn.dataset.i), 1); renderTags(); });
+      });
+    }
+
+    document.getElementById('add-tag-btn').addEventListener('click', () => {
+      const input = document.getElementById('tag-input');
+      const val = input.value.trim();
+      if (val && !tags.includes(val) && tags.length < 8) { tags.push(val); renderTags(); }
+      input.value = ''; input.focus();
+    });
+    document.getElementById('tag-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('add-tag-btn').click(); }
+    });
+
+    // ── PHOTO GRID ──
+    function renderPhotos() {
+      const grid = document.getElementById('photos-grid');
+      grid.innerHTML = '';
+      for (let i = 0; i < MAX_PHOTOS; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'photo-slot' + (photos[i] ? ' filled' : '');
+        if (i === 0) slot.classList.add('main-slot');
+
+        if (photos[i]) {
+          slot.innerHTML = `
+            <img src="${photos[i]}" alt="Photo ${i+1}"/>
+            ${i === 0 ? '<div class="main-label">Main</div>' : ''}
+            <button class="remove-photo" data-i="${i}" title="Remove">✕</button>`;
+          slot.querySelector('.remove-photo').addEventListener('click', e => {
+            e.stopPropagation();
+            photos.splice(parseInt(e.currentTarget.dataset.i), 1);
+            renderPhotos();
+            // update main avatar preview
+            document.getElementById('profile-avatar').src = photos[0] || `https://i.pravatar.cc/200?u=${getUserId()}`;
+          });
+        } else {
+          slot.innerHTML = `
+            <div class="slot-placeholder">
+              <span>+</span>
+              <div>${i === 0 ? 'Main photo' : 'Add photo'}</div>
+            </div>`;
+        }
+
+        slot.addEventListener('click', () => {
+          activeSlotIndex = i;
+          document.getElementById('file-input').click();
+        });
+        grid.appendChild(slot);
+      }
+    }
+
+    // ── FILE INPUT ──
+    document.getElementById('file-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        if (activeSlotIndex !== null) {
+          photos[activeSlotIndex] = ev.target.result;
+          // fill gaps — remove empty slots in between
+          photos = photos.filter(Boolean);
+          renderPhotos();
+          if (activeSlotIndex === 0 || photos.length === 1) {
+            document.getElementById('profile-avatar').src = photos[0];
+          }
+        }
+        e.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ── AVATAR EDIT BUTTON ──
+    document.getElementById('avatar-edit-btn').addEventListener('click', () => {
+      activeSlotIndex = 0;
+      document.getElementById('file-input').click();
+    });
+
+    // ── LOAD PROFILE ──
+    async function loadProfile() {
+      try {
+        const p = await apiFetch('GET', '/profiles/me');
+        document.getElementById('f-name').value = p.name || '';
+        document.getElementById('f-age').value  = p.age  || '';
+        document.getElementById('f-city').value = p.city || '';
+        document.getElementById('f-bio').value  = p.bio  || '';
+        tags   = Array.isArray(p.tags)   ? [...p.tags]   : [];
+        photos = Array.isArray(p.photos) ? [...p.photos] : [];
+        if (p.photo_url && !photos[0]) photos[0] = p.photo_url;
+        renderTags();
+        renderPhotos();
+        document.getElementById('display-name').textContent = p.name || 'You';
+        document.getElementById('profile-avatar').src = photos[0] || `https://i.pravatar.cc/200?u=${getUserId()}`;
+        document.getElementById('f-gender').value = p.gender || 'other';
+        document.getElementById('f-looking-for').value = p.looking_for || 'everyone';
+        isVerified = !!p.id_verified;
+        renderVerifyBadge(p);
+        renderVerifySection(p);
+      } catch (err) {
+        showMsg(err.message, 'error');
+      }
+    }
+
+    function renderVerifyBadge(p) {
+      const badge = document.getElementById('verify-badge');
+      badge.innerHTML = p.id_verified
+        ? `<div class="verified-badge">✓ ID Verified · ${formatDocType(p.id_doc_type)}</div>`
+        : `<div class="unverified-badge">⚠ Not Verified</div>`;
+    }
+
+    function formatDocType(t) {
+      return { passport:'Passport', national_id:'National ID', drivers_license:"Driver's License", voter_id:'Voter ID' }[t] || t;
+    }
+
+    // ── SAVE PROFILE ──
+    document.getElementById('profile-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('save-btn');
+      btn.disabled = true;
+      const payload = {
+        name:      document.getElementById('f-name').value.trim(),
+        age:       parseInt(document.getElementById('f-age').value) || null,
+        city:      document.getElementById('f-city').value.trim(),
+        bio:       document.getElementById('f-bio').value.trim(),
+        photo_url: photos[0] || '',
+        photos,
+        tags,
+        gender:      document.getElementById('f-gender').value,
+        looking_for: document.getElementById('f-looking-for').value
+      };
+      try {
+        await apiFetch('PUT', '/profiles/me', payload);
+        showMsg('✓ Profile saved!', 'success');
+        document.getElementById('display-name').textContent = payload.name;
+        if (photos[0]) document.getElementById('profile-avatar').src = photos[0];
+      } catch (err) {
+        showMsg(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function showMsg(text, type) {
+      const el = document.getElementById('save-msg');
+      el.textContent = text;
+      el.className = 'save-msg ' + type;
+      setTimeout(() => { el.textContent = ''; }, 3000);
+    }
+
+    // ── ID VERIFICATION SECTION ──
+    function renderVerifySection(p) {
+      const container = document.getElementById('verify-content');
+      if (p.id_verified) {
+        container.innerHTML = `
+          <div class="verify-done">
+            <div class="v-icon">✅</div>
+            <div style="flex:1">
+              <h5>Identity Verified</h5>
+              <p>Verified with ${formatDocType(p.id_doc_type)} · ${p.id_submitted_at ? new Date(p.id_submitted_at).toLocaleDateString() : 'N/A'}</p>
+              <button class="btn-remove-verify" id="remove-verify-btn">🗑 Remove & Re-verify</button>
+            </div>
+          </div>`;
+        document.getElementById('remove-verify-btn').addEventListener('click', async () => {
+          const btn = document.getElementById('remove-verify-btn');
+          if (!confirm('Remove your current verification? You can add a new ID after.')) return;
+          btn.disabled = true;
+          btn.textContent = 'Removing...';
+          try {
+            await apiFetch('DELETE', '/profiles/verify');
+            await loadProfile();
+          } catch (err) {
+            btn.disabled = false;
+            btn.textContent = '🗑 Remove & Re-verify';
+            alert(err.message);
+          }
+        });
+        return;
+      }
+
+      let selectedDoc = null;
+      container.innerHTML = `
+        <div class="verify-form">
+          <p style="font-size:0.88rem;color:rgba(255,255,255,0.5);margin-bottom:0.25rem">
+            Verify your identity once to get a verified badge on your profile. Choose your government-issued ID:
+          </p>
+          <div class="doc-options" id="doc-options">
+            <div class="doc-option" data-doc="passport"><div class="doc-icon">🛂</div><div class="doc-name">Passport</div></div>
+            <div class="doc-option" data-doc="national_id"><div class="doc-icon">🪪</div><div class="doc-name">National ID</div></div>
+            <div class="doc-option" data-doc="drivers_license"><div class="doc-icon">🚗</div><div class="doc-name">Driver's License</div></div>
+            <div class="doc-option" data-doc="voter_id"><div class="doc-icon">🗳️</div><div class="doc-name">Voter ID</div></div>
+          </div>
+          <div class="verify-note">
+            🔒 Your document details are <strong>never stored</strong>. We only record that verification was completed and which document type was used. This can only be done <strong>once per account</strong>.
+          </div>
+          <div class="verify-error" id="verify-error"></div>
+          <button class="verify-btn" id="verify-btn" disabled>Select a document to verify</button>
+        </div>`;
+
+      document.querySelectorAll('.doc-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          document.querySelectorAll('.doc-option').forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          selectedDoc = opt.dataset.doc;
+          const btn = document.getElementById('verify-btn');
+          btn.disabled = false;
+          btn.textContent = `Verify with ${opt.querySelector('.doc-name').textContent}`;
+        });
+      });
+
+      document.getElementById('verify-btn').addEventListener('click', async () => {
+        if (!selectedDoc) return;
+        const btn = document.getElementById('verify-btn');
+        const errEl = document.getElementById('verify-error');
+        btn.disabled = true;
+        btn.textContent = 'Verifying...';
+        errEl.textContent = '';
+        try {
+          await apiFetch('POST', '/profiles/verify', { doc_type: selectedDoc });
+          // Reload profile to reflect verified state
+          await loadProfile();
+        } catch (err) {
+          errEl.textContent = err.message;
+          btn.disabled = false;
+          btn.textContent = `Verify with ${formatDocType(selectedDoc)}`;
+        }
+      });
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

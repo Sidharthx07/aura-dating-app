@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura — Find Your Connection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loader">
+    <div class="loader-content">
+      <canvas id="loader-canvas"></canvas>
+      <div class="loader-text">
+        <span class="loader-brand">AURA</span>
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+        <span class="loader-sub">Initializing your experience...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-follower"></div>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <span class="logo-icon">✦</span>
+        <span>AURA</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#stories" class="nav-link">Stories</a>
+        <a href="#pricing" class="nav-link">Pricing</a>
+      </div>
+      <div class="nav-actions">
+        <a href="/matches.html" class="btn-ghost" id="nav-matches-btn" style="display:none">💫 Matches</a>
+        <a href="/profile.html" id="nav-profile-btn" style="display:none;width:36px;height:36px;border-radius:50%;overflow:hidden;border:2px solid rgba(157,78,255,0.5);transition:border-color 0.2s;flex-shrink:0" title="My Profile">
+          <img id="nav-profile-avatar" src="https://i.pravatar.cc/36" alt="Profile" style="width:100%;height:100%;object-fit:cover;display:block"/>
+        </a>
+        <button class="btn-ghost" id="nav-logout-btn" style="display:none">Log Out</button>
+        <a href="/login.html" class="btn-primary magnetic-btn" id="nav-login-btn">
+          <span>Get Started</span>
+          <div class="btn-glow"></div>
+        </a>
+      </div>
+      <button class="nav-toggle" id="nav-toggle">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#stories">Stories</a>
+    <a href="#pricing">Pricing</a>
+    <a href="/login.html" class="btn-primary">Get Started</a>
+  </div>
+
+  <!-- ─── HERO SECTION ─── -->
+  <section id="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-gradient"></div>
+    <div class="hero-content">
+      <div class="hero-badge reveal-up">
+        <span class="badge-dot"></span>
+        <span>2.4M+ connections made this month</span>
+      </div>
+      <h1 class="hero-title reveal-up">
+        Find Your<br/>
+        <span class="gradient-text">Perfect</span><br/>
+        Connection
+      </h1>
+      <p class="hero-sub reveal-up">
+        AI-powered matching. Real chemistry. Authentic connections.<br/>
+        Dating, redefined for the generation that knows what they want.
+      </p>
+      <div class="hero-cta reveal-up">
+        <a href="/login.html" class="btn-primary btn-lg magnetic-btn">
+          <span>Start Matching Free</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <div class="btn-glow"></div>
+        </a>
+        <button class="btn-ghost btn-lg">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Watch Demo
+        </button>
+      </div>
+      <div class="hero-stats reveal-up">
+        <div class="stat"><strong>12M+</strong><span>Active Users</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>94%</strong><span>Match Rate</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>4.9★</strong><span>App Rating</span></div>
+      </div>
+    </div>
+
+    <!-- Floating Profile Cards -->
+    <div class="floating-cards">
+      <div class="float-card card-1 tilt-card">
+        <div class="card-img" style="background: linear-gradient(135deg,#f093fb,#f5576c)">
+          <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=200&h=200&fit=crop&crop=face" alt="" loading="lazy"/>
+        </div>
+        <div class="card-info">
+          <strong>Sofia, 26</strong>
+          <span>📍 New York</span>
+        </div>
+        <div class="card-tags"><span>Art</span><span>Travel</span></div>
+        <div class="card-match-badge">98% Match</div>
+      </div>
+
+      <div class="float-card card-2 tilt-card">
+        <div class="card-img" style="background: linear-gradient(135deg,#4facfe,#00f2fe)">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face" alt="" loading="lazy"/>
+        </div>
+        <div class="card-info">
+          <strong>Marcus, 29</strong>
+          <span>📍 London</span>
+        </div>
+        <div class="card-tags"><span>Music</span><span>Fitness</span></div>
+        <div class="card-match-badge">95% Match</div>
+      </div>
+
+      <div class="float-card card-3 tilt-card">
+        <div class="card-img" style="background: linear-gradient(135deg,#43e97b,#38f9d7)">
+          <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=200&h=200&fit=crop&crop=face" alt="" loading="lazy"/>
+        </div>
+        <div class="card-info">
+          <strong>Priya, 24</strong>
+          <span>📍 Toronto</span>
+        </div>
+        <div class="card-tags"><span>Books</span><span>Cooking</span></div>
+        <div class="card-match-badge">92% Match</div>
+      </div>
+    </div>
+
+    <div class="hero-scroll-hint">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ─── FEATURES SECTION ─── -->
+  <section id="features">
+    <div class="section-inner">
+      <div class="section-label reveal-up">Features</div>
+      <h2 class="section-title reveal-up">Everything you need to<br/><span class="gradient-text">find the one</span></h2>
+
+      <div class="features-grid">
+        <div class="feature-card glass reveal-up">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+          </div>
+          <h3>AI Compatibility</h3>
+          <p>Our neural matching engine analyzes 200+ data points to surface connections with real potential.</p>
+        </div>
+
+        <div class="feature-card glass reveal-up" style="--delay:0.1s">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+          </div>
+          <h3>Proximity Matching</h3>
+          <p>Discover people nearby or across the globe. Your perfect match could be around the corner.</p>
+        </div>
+
+        <div class="feature-card glass reveal-up" style="--delay:0.2s">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+          </div>
+          <h3>Encrypted Chat</h3>
+          <p>End-to-end encrypted conversations. Your messages are private, always.</p>
+        </div>
+
+        <div class="feature-card glass reveal-up" style="--delay:0.3s">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+          </div>
+          <h3>Verified Profiles</h3>
+          <p>Biometric verification ensures every profile is authentic. No bots, no fake accounts.</p>
+        </div>
+
+        <div class="feature-card glass reveal-up" style="--delay:0.1s">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/></svg>
+          </div>
+          <h3>Compatibility Insights</h3>
+          <p>Deep personality analytics show you exactly why you're compatible — before you even match.</p>
+        </div>
+
+        <div class="feature-card glass reveal-up" style="--delay:0.2s">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+          </div>
+          <h3>Smart Icebreakers</h3>
+          <p>AI-generated conversation starters based on shared interests. Never struggle with "Hey" again.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SWIPE DEMO SECTION ─── -->
+  <section id="swipe-demo">
+    <div class="section-inner">
+      <div class="section-label reveal-up">Experience</div>
+      <h2 class="section-title reveal-up">Swipe into your<br/><span class="gradient-text">next chapter</span></h2>
+
+      <div class="swipe-container">
+        <div class="swipe-stack" id="swipe-stack">
+          <!-- Cards injected by JS -->
+        </div>
+
+        <div class="swipe-actions">
+          <button class="swipe-btn nope" id="swipe-left" title="Pass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <button class="swipe-btn super" id="swipe-super" title="Super Like">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z"/></svg>
+          </button>
+          <button class="swipe-btn like" id="swipe-right" title="Like">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4.5 12.75l6 6 9-13.5"/></svg>
+          </button>
+        </div>
+
+        <div class="swipe-hint">
+          <span>← Pass</span>
+          <span>Like →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match Overlay -->
+    <div class="match-overlay" id="match-overlay">
+      <canvas id="confetti-canvas"></canvas>
+      <div class="match-content">
+        <div class="match-icon">💫</div>
+        <h2>It's a Match!</h2>
+        <p>You and <span id="match-name">Sofia</span> have liked each other</p>
+        <div class="match-avatars">
+          <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=100&h=100&fit=crop&crop=face" class="match-avatar" alt=""/>
+          <div class="match-heart">❤️</div>
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" class="match-avatar" alt=""/>
+        </div>
+        <div class="match-actions">
+          <a href="/matches.html" class="btn-primary">Send Message</a>
+          <button class="btn-ghost" onclick="closeMatch()">Keep Swiping</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CHAT PREVIEW SECTION ─── -->
+  <section id="chat-preview">
+    <div class="section-inner chat-inner">
+      <div class="chat-text">
+        <div class="section-label reveal-up">Messaging</div>
+        <h2 class="section-title reveal-up">Conversations that<br/><span class="gradient-text">spark something</span></h2>
+        <p class="section-p reveal-up">
+          Our intelligent chat system suggests the perfect things to say, learns your communication style, and helps break the ice effortlessly.
+        </p>
+        <ul class="chat-features reveal-up">
+          <li>
+            <span class="cf-icon">✦</span>
+            <div><strong>AI Icebreaker Suggestions</strong><p>Context-aware openers based on shared interests</p></div>
+          </li>
+          <li>
+            <span class="cf-icon">✦</span>
+            <div><strong>Read Receipts & Typing</strong><p>Know when your match is engaged</p></div>
+          </li>
+          <li>
+            <span class="cf-icon">✦</span>
+            <div><strong>Voice & Video Calls</strong><p>Move from text to face-to-face seamlessly</p></div>
+          </li>
+        </ul>
+        <a href="/login.html" class="btn-primary magnetic-btn reveal-up">
+          <span>Try Messaging</span>
+          <div class="btn-glow"></div>
+        </a>
+      </div>
+
+      <div class="chat-mockup reveal-right">
+        <div class="chat-window glass">
+          <div class="chat-header">
+            <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=40&h=40&fit=crop&crop=face" class="chat-avatar" alt=""/>
+            <div>
+              <strong>Sofia</strong>
+              <span class="online-dot"></span>
+              <small>Active now</small>
+            </div>
+            <div class="chat-header-actions">
+              <button>📞</button>
+              <button>📹</button>
+            </div>
+          </div>
+          <div class="chat-messages" id="chat-messages">
+            <div class="msg received">
+              <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=32&h=32&fit=crop&crop=face" alt=""/>
+              <div class="msg-bubble">Hey! I saw you're into photography too 📸</div>
+            </div>
+            <div class="msg sent">
+              <div class="msg-bubble">Yes! I just got back from a trip to Kyoto. The light was incredible 🌸</div>
+            </div>
+            <div class="msg received">
+              <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=32&h=32&fit=crop&crop=face" alt=""/>
+              <div class="msg-bubble">No way! I've been dreaming of going there. What was your favorite spot?</div>
+            </div>
+            <div class="msg sent">
+              <div class="msg-bubble">Fushimi Inari at dawn — barely anyone there. Pure magic ✨</div>
+            </div>
+            <div class="msg typing">
+              <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=32&h=32&fit=crop&crop=face" alt=""/>
+              <div class="typing-dots"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <div class="chat-input">Type a message...</div>
+            <button class="chat-send">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z"/></svg>
+            </button>
+          </div>
+          <div class="ai-suggestions">
+            <span class="ai-badge">✦ AI</span>
+            <button class="suggestion-chip">Ask about her favorite lens 📷</button>
+            <button class="suggestion-chip">Share a photo tip ✨</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── HOW IT WORKS ─── -->
+  <section id="how-it-works">
+    <canvas id="steps-canvas"></canvas>
+    <div class="section-inner">
+      <div class="section-label reveal-up">Process</div>
+      <h2 class="section-title reveal-up">Three steps to<br/><span class="gradient-text">your story</span></h2>
+
+      <div class="steps-grid">
+        <div class="step reveal-up">
+          <div class="step-number">01</div>
+          <div class="step-icon-wrap">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+          </div>
+          <h3>Create Your Profile</h3>
+          <p>Build an authentic profile with photos, interests, and your personality. Takes under 3 minutes.</p>
+          <div class="step-line"></div>
+        </div>
+
+        <div class="step reveal-up" style="--delay:0.15s">
+          <div class="step-number">02</div>
+          <div class="step-icon-wrap">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+            </div>
+          </div>
+          <h3>AI Finds Your Matches</h3>
+          <p>Our engine analyzes compatibility across 200+ dimensions and surfaces your top daily matches.</p>
+          <div class="step-line"></div>
+        </div>
+
+        <div class="step reveal-up" style="--delay:0.3s">
+          <div class="step-number">03</div>
+          <div class="step-icon-wrap">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+            </div>
+          </div>
+          <h3>Connect & Meet</h3>
+          <p>Chat, video call, and plan your first date. We'll be there every step of the way.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TESTIMONIALS ─── -->
+  <section id="stories">
+    <div class="section-inner">
+      <div class="section-label reveal-up">Success Stories</div>
+      <h2 class="section-title reveal-up">Love found on<br/><span class="gradient-text">Aura</span></h2>
+
+      <div class="testimonials-track" id="testimonials-track">
+        <div class="testimonial glass">
+          <div class="test-quote">"</div>
+          <p>I was skeptical, but Aura matched me with someone who shares my exact sense of humor and love for obscure films. We're getting married next spring.</p>
+          <div class="test-author">
+            <img src="https://images.unsplash.com/photo-1502767089025-6572583495b9?w=48&h=48&fit=crop&crop=face" alt=""/>
+            <div><strong>Emma & Liam</strong><small>Together 2 years</small></div>
+          </div>
+        </div>
+        <div class="testimonial glass">
+          <div class="test-quote">"</div>
+          <p>The AI suggestions were scarily accurate. On our first message it suggested I ask about her pottery hobby — something I'd never have noticed. It changed everything.</p>
+          <div class="test-author">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=48&h=48&fit=crop&crop=face" alt=""/>
+            <div><strong>Marcus</strong><small>Engaged after 14 months</small></div>
+          </div>
+        </div>
+        <div class="testimonial glass">
+          <div class="test-quote">"</div>
+          <p>Three apps, no luck. Aura's compatibility score told me this was different from the first swipe. Six months in and I've never been happier.</p>
+          <div class="test-author">
+            <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=48&h=48&fit=crop&crop=face" alt=""/>
+            <div><strong>Priya</strong><small>In a relationship</small></div>
+          </div>
+        </div>
+        <div class="testimonial glass">
+          <div class="test-quote">"</div>
+          <p>We matched on a Tuesday, had coffee on Saturday. The conversation just flowed — I think the ice-breaker AI has actual magic in it.</p>
+          <div class="test-author">
+            <img src="https://images.unsplash.com/photo-1463453091185-61582044d556?w=48&h=48&fit=crop&crop=face" alt=""/>
+            <div><strong>James & Sofia</strong><small>Together 8 months</small></div>
+          </div>
+        </div>
+        <div class="testimonial glass">
+          <div class="test-quote">"</div>
+          <p>As someone who travels a lot, proximity mode let me meet amazing people in every city. Eventually I stopped traveling so much — because I found home.</p>
+          <div class="test-author">
+            <img src="https://images.unsplash.com/photo-1523824921871-d6f1a15151f1?w=48&h=48&fit=crop&crop=face" alt=""/>
+            <div><strong>Aisha</strong><small>Married last summer</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonials-dots" id="test-dots"></div>
+    </div>
+  </section>
+
+  <!-- ─── PRICING ─── -->
+  <section id="pricing">
+    <div class="section-inner">
+      <div class="section-label reveal-up">Pricing</div>
+      <h2 class="section-title reveal-up">Simple, transparent<br/><span class="gradient-text">plans</span></h2>
+
+      <div class="pricing-grid">
+        <div class="pricing-card glass reveal-up">
+          <div class="plan-name">Free</div>
+          <div class="plan-price"><span>$0</span><small>/month</small></div>
+          <ul class="plan-features">
+            <li>✓ 10 swipes per day</li>
+            <li>✓ Basic matching</li>
+            <li>✓ Send 5 messages/day</li>
+            <li class="disabled">✗ AI compatibility score</li>
+            <li class="disabled">✗ Unlimited swipes</li>
+            <li class="disabled">✗ Super likes</li>
+          </ul>
+          <a href="/payment.html?plan=free" class="btn-ghost full-width">Get Started</a>
+        </div>
+
+        <div class="pricing-card glass featured reveal-up" style="--delay:0.1s">
+          <div class="plan-badge">Most Popular</div>
+          <div class="plan-name">Premium</div>
+          <div class="plan-price"><span>$19</span><small>/month</small></div>
+          <ul class="plan-features">
+            <li>✓ Unlimited swipes</li>
+            <li>✓ Full AI matching engine</li>
+            <li>✓ Unlimited messages</li>
+            <li>✓ 5 Super likes/day</li>
+            <li>✓ See who liked you</li>
+            <li class="disabled">✗ Profile Boost</li>
+          </ul>
+          <a href="/payment.html?plan=premium" class="btn-primary full-width magnetic-btn">
+            <span>Start Free Trial</span>
+            <div class="btn-glow"></div>
+          </a>
+        </div>
+
+        <div class="pricing-card glass reveal-up" style="--delay:0.2s">
+          <div class="plan-name">Elite</div>
+          <div class="plan-price"><span>$39</span><small>/month</small></div>
+          <ul class="plan-features">
+            <li>✓ Everything in Premium</li>
+            <li>✓ Daily Profile Boost</li>
+            <li>✓ Priority matching</li>
+            <li>✓ Concierge support</li>
+            <li>✓ Video date planner</li>
+            <li>✓ VIP badge</li>
+          </ul>
+          <a href="/payment.html?plan=elite" class="btn-ghost full-width">Go Elite</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA SECTION ─── -->
+  <section id="cta-section">
+    <canvas id="cta-canvas"></canvas>
+    <div class="cta-content">
+      <h2 class="reveal-up">Ready to find your<br/><span class="gradient-text">perfect match?</span></h2>
+      <p class="reveal-up">Join 12 million people who found love with Aura.<br/>Your story starts with a single swipe.</p>
+      <div class="cta-buttons reveal-up">
+        <a href="/login.html" class="btn-primary btn-lg magnetic-btn">
+          <span>Download for iOS</span>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          <div class="btn-glow"></div>
+        </a>
+        <a href="/login.html" class="btn-ghost btn-lg">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.34.19.72.24 1.08.15l12.2-12.2-2.63-2.63-10.65 14.68zM20.16 10.55L17.3 8.9l-3.01 3 3.27 3.27 2.6-1.47c.75-.43.75-1.72 0-2.15zM3.02.25C2.7.41 2.5.76 2.5 1.19v21.62c0 .43.2.78.52.94l12.38-11.75L3.02.25zM14.68 12l-2.84-2.84L3.18.24l10.65 14.68 2.85-2.92z"/></svg>
+          Get on Android
+        </a>
+      </div>
+      <div class="cta-rating">
+        <div class="stars">★★★★★</div>
+        <span>4.9 rating · 2.4M+ reviews</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo"><span class="logo-icon">✦</span><span>AURA</span></a>
+        <p>Find connections that matter. Built with care for the generation that values authenticity.</p>
+        <div class="social-links">
+          <a href="#" aria-label="Instagram">📸</a>
+          <a href="#" aria-label="TikTok">🎵</a>
+          <a href="#" aria-label="Twitter">🐦</a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#">Features</a>
+          <a href="#">Pricing</a>
+          <a href="#">Safety</a>
+          <a href="#">Download</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#">About</a>
+          <a href="#">Blog</a>
+          <a href="#">Careers</a>
+          <a href="#">Press</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Cookies</a>
+          <a href="#">Guidelines</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Aura Dating Inc. All rights reserved.</span>
+      <span>Made with ❤️ for love</span>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Auth state nav
+    (function() {
+      const loggedIn = !!localStorage.getItem('aura_token');
+      const loginBtn  = document.getElementById('nav-login-btn');
+      const logoutBtn = document.getElementById('nav-logout-btn');
+      const matchesBtn = document.getElementById('nav-matches-btn');
+      const profileBtn = document.getElementById('nav-profile-btn');
+      const profileAvatar = document.getElementById('nav-profile-avatar');
+
+      if (loggedIn) {
+        if (loginBtn)  loginBtn.style.display  = 'none';
+        if (logoutBtn) logoutBtn.style.display  = '';
+        if (matchesBtn) matchesBtn.style.display = '';
+        if (profileBtn) profileBtn.style.display = 'flex';
+
+        // Load real avatar
+        const userId = localStorage.getItem('aura_user_id');
+        fetch('/api/profiles/me', { headers: { Authorization: 'Bearer ' + localStorage.getItem('aura_token') } })
+          .then(r => r.json())
+          .then(p => {
+            if (p.photo_url && profileAvatar) profileAvatar.src = p.photo_url;
+            else if (profileAvatar) profileAvatar.src = `https://i.pravatar.cc/36?u=${userId}`;
+          })
+          .catch(() => {
+            if (profileAvatar) profileAvatar.src = `https://i.pravatar.cc/36?u=${userId}`;
+          });
+      }
+
+      if (logoutBtn) logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('aura_token');
+        localStorage.removeItem('aura_user_id');
+        location.reload();
+      });
+    })();
+
+    // Smooth scroll for all anchor nav links — works immediately, no GSAP dependency
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', function(e) {
+        const id = this.getAttribute('href').slice(1);
+        if (!id) return;
+        const target = document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        const navH = document.getElementById('navbar')?.offsetHeight || 72;
+        const top = target.getBoundingClientRect().top + window.scrollY - navH;
+        window.scrollTo({ top, behavior: 'smooth' });
+        // Close mobile menu if open
+        document.getElementById('mobile-menu')?.classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>

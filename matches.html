@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aura — Matches</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: #0a0612; color: #fff; font-family: 'Inter', sans-serif; }
+    .app-nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.07); background: rgba(10,6,18,0.95); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; }
+    .app-nav .logo { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.1em; background: linear-gradient(135deg,#9d4eff,#ff4fa0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+    .nav-tabs { display: flex; gap: 0.25rem; }
+    .nav-tab { padding: 0.5rem 1rem; border-radius: 10px; border: none; background: transparent; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 0.9rem; font-weight: 500; text-decoration: none; transition: all 0.2s; font-family: inherit; display: flex; align-items: center; gap: 0.4rem; }
+    .nav-tab:hover, .nav-tab.active { background: rgba(157,78,255,0.15); color: #fff; }
+    .nav-tab.active { color: #9d4eff; }
+    .btn-logout { padding: 0.45rem 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 0.85rem; font-family: inherit; transition: all 0.2s; }
+    .btn-logout:hover { border-color: #ff4fa0; color: #ff4fa0; }
+
+    .main { max-width: 700px; margin: 0 auto; padding: 2rem 1rem; }
+    .page-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .page-sub { color: rgba(255,255,255,0.45); font-size: 0.9rem; margin-bottom: 2rem; }
+
+    .matches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+    .match-card { border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04); transition: transform 0.2s, border-color 0.2s; cursor: pointer; }
+    .match-card:hover { transform: translateY(-4px); border-color: rgba(157,78,255,0.4); }
+    .match-card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+    .match-card-info { padding: 0.85rem; }
+    .match-card-info h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .match-card-info .city { font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-bottom: 0.6rem; }
+    .btn-chat { width: 100%; padding: 0.5rem; border-radius: 10px; border: none; background: linear-gradient(135deg,#9d4eff,#ff4fa0); color: #fff; font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity 0.2s; }
+    .btn-chat:hover { opacity: 0.85; }
+
+    .empty-state { text-align: center; padding: 4rem 1rem; color: rgba(255,255,255,0.4); }
+    .empty-state .emoji { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state p { margin-bottom: 1.25rem; }
+    .btn-discover { padding: 0.7rem 1.5rem; border-radius: 12px; border: none; background: linear-gradient(135deg,#9d4eff,#ff4fa0); color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-block; }
+
+    .loading { text-align: center; padding: 3rem; color: rgba(255,255,255,0.4); }
+  </style>
+</head>
+<body>
+
+  <nav class="app-nav">
+    <a href="/index.html" class="logo">✦ AURA</a>
+    <div class="nav-tabs">
+      <a href="/dashboard.html" class="nav-tab">🔥 Discover</a>
+      <a href="/matches.html" class="nav-tab active">💫 Matches</a>
+      <a href="/profile.html" class="nav-tab">👤 Profile</a>
+    </div>
+    <div>
+      <button class="btn-logout" data-action="logout">Log Out</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <h1 class="page-title">Your Matches 💫</h1>
+    <p class="page-sub">People who liked you back</p>
+    <div id="matches-container"><div class="loading">Loading matches...</div></div>
+  </main>
+
+  <script src="cursor.js"></script>
+  <script src="auth-guard.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error('not authed');
+
+    async function loadMatches() {
+      const container = document.getElementById('matches-container');
+      try {
+        const matches = await apiFetch('GET', '/swipes/matches');
+        if (!matches || matches.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="emoji">💔</div>
+              <p>No matches yet — keep swiping!</p>
+              <a href="/dashboard.html" class="btn-discover">🔥 Discover People</a>
+            </div>`;
+          return;
+        }
+        container.innerHTML = '<div class="matches-grid" id="matches-grid"></div>';
+        const grid = document.getElementById('matches-grid');
+        matches.forEach(m => {
+          const card = document.createElement('div');
+          card.className = 'match-card';
+          card.innerHTML = `
+            <img src="${m.photo_url || `https://i.pravatar.cc/400?u=${m.id}`}" alt="${m.name}" loading="lazy"/>
+            <div class="match-card-info">
+              <h3>${m.name}${m.age ? ', ' + m.age : ''}</h3>
+              <div class="city">${m.city ? '📍 ' + m.city : ''}</div>
+              <button class="btn-chat" data-id="${m.id}" data-name="${encodeURIComponent(m.name)}">💬 Message</button>
+            </div>`;
+          card.querySelector('.btn-chat').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const btn = e.currentTarget;
+            window.location.href = `/chat.html?match=${btn.dataset.id}&name=${btn.dataset.name}`;
+          });
+          card.addEventListener('click', () => {
+            window.location.href = `/chat.html?match=${m.id}&name=${encodeURIComponent(m.name)}`;
+          });
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state"><div class="emoji">⚠️</div><p>${err.message}</p></div>`;
+      }
+    }
+
+    loadMatches();
+  </script>
+</body>
+</html>

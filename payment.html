@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aura — Payment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: #0a0612; color: #fff; font-family: 'Inter', sans-serif; }
+
+    /* NAV */
+    .app-nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.07); background: rgba(10,6,18,0.95); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; }
+    .app-nav .logo { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.1em; background: linear-gradient(135deg,#9d4eff,#ff4fa0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+    .back-link { display: flex; align-items: center; gap: 0.4rem; color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+    .back-link:hover { color: #fff; }
+
+    /* LAYOUT */
+    .page-wrap { max-width: 960px; margin: 0 auto; padding: 2.5rem 1rem 4rem; display: grid; grid-template-columns: 1fr 380px; gap: 2rem; align-items: start; }
+    @media (max-width: 720px) { .page-wrap { grid-template-columns: 1fr; } .order-summary { order: -1; } }
+
+    /* PLAN SELECTOR */
+    .section-heading { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .plans { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+    .plan-option { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-radius: 16px; border: 2px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); cursor: pointer; transition: border-color 0.2s, background 0.2s; position: relative; }
+    .plan-option:hover { border-color: rgba(157,78,255,0.4); background: rgba(157,78,255,0.05); }
+    .plan-option.selected { border-color: #9d4eff; background: rgba(157,78,255,0.1); }
+    .plan-option input[type="radio"] { display: none; }
+    .plan-radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: border-color 0.2s; }
+    .plan-option.selected .plan-radio { border-color: #9d4eff; }
+    .plan-radio-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg,#9d4eff,#ff4fa0); display: none; }
+    .plan-option.selected .plan-radio-dot { display: block; }
+    .plan-details { flex: 1; }
+    .plan-details strong { font-size: 1rem; font-weight: 600; display: block; margin-bottom: 0.15rem; }
+    .plan-details span { font-size: 0.82rem; color: rgba(255,255,255,0.45); }
+    .plan-price-tag { font-size: 1.1rem; font-weight: 700; background: linear-gradient(135deg,#9d4eff,#ff4fa0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .plan-badge-popular { position: absolute; top: -10px; right: 1rem; background: linear-gradient(135deg,#9d4eff,#ff4fa0); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 20px; letter-spacing: 0.05em; }
+
+    /* CARD FORM */
+    .form-box { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 1.75rem; margin-bottom: 1.5rem; }
+    .form-box h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; color: rgba(255,255,255,0.8); display: flex; align-items: center; gap: 0.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .form-field { margin-bottom: 0.85rem; }
+    .form-field:last-child { margin-bottom: 0; }
+    .form-field label { display: block; font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-bottom: 0.35rem; letter-spacing: 0.03em; }
+    .form-field input { width: 100%; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid rgba(157,78,255,0.2); background: rgba(255,255,255,0.05); color: #fff; font-size: 0.95rem; outline: none; font-family: inherit; transition: border-color 0.2s; }
+    .form-field input:focus { border-color: #9d4eff; }
+    .form-field input::placeholder { color: rgba(255,255,255,0.2); }
+    .card-icons { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
+    .card-icon { padding: 0.3rem 0.6rem; border-radius: 6px; background: rgba(255,255,255,0.08); font-size: 0.75rem; color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.1); }
+
+    /* BILLING TOGGLE */
+    .billing-toggle { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .toggle-wrap { position: relative; width: 44px; height: 24px; }
+    .toggle-wrap input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; inset: 0; background: rgba(255,255,255,0.1); border-radius: 24px; cursor: pointer; transition: background 0.2s; }
+    .toggle-slider:before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+    .toggle-wrap input:checked + .toggle-slider { background: linear-gradient(135deg,#9d4eff,#ff4fa0); }
+    .toggle-wrap input:checked + .toggle-slider:before { transform: translateX(20px); }
+    .toggle-label { font-size: 0.88rem; color: rgba(255,255,255,0.6); }
+    .toggle-label .save-badge { background: rgba(34,197,94,0.2); color: #22c55e; font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.45rem; border-radius: 20px; margin-left: 0.4rem; }
+
+    /* PAY BUTTON */
+    .pay-btn { width: 100%; padding: 1rem; border-radius: 14px; border: none; background: linear-gradient(135deg,#9d4eff,#ff4fa0); color: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.2s, transform 0.15s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+    .pay-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .secure-note { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 0.85rem; font-size: 0.8rem; color: rgba(255,255,255,0.35); }
+
+    /* ORDER SUMMARY */
+    .order-summary { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 1.75rem; position: sticky; top: 90px; }
+    .order-summary h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; }
+    .summary-plan { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem; border-radius: 12px; background: rgba(157,78,255,0.1); border: 1px solid rgba(157,78,255,0.2); margin-bottom: 1.25rem; }
+    .summary-plan-icon { font-size: 1.5rem; }
+    .summary-plan-info strong { display: block; font-size: 0.95rem; font-weight: 600; }
+    .summary-plan-info span { font-size: 0.8rem; color: rgba(255,255,255,0.45); }
+    .summary-lines { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.25rem; }
+    .summary-line { display: flex; justify-content: space-between; font-size: 0.88rem; color: rgba(255,255,255,0.55); }
+    .summary-line.total { color: #fff; font-weight: 700; font-size: 1rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.08); }
+    .summary-line .green { color: #22c55e; }
+    .features-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .features-list li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: rgba(255,255,255,0.55); list-style: none; }
+    .features-list li::before { content: '✓'; color: #9d4eff; font-weight: 700; flex-shrink: 0; }
+
+    /* SUCCESS OVERLAY */
+    #success-overlay { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.9); backdrop-filter: blur(16px); }
+    #success-overlay.active { display: flex; }
+    .success-box { text-align: center; padding: 3rem 2rem; border-radius: 28px; border: 1px solid rgba(157,78,255,0.3); background: rgba(15,10,30,0.98); max-width: 400px; width: 90%; }
+    .success-icon { font-size: 4rem; margin-bottom: 1rem; animation: pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275); }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    .success-box h2 { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg,#9d4eff,#ff4fa0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+    .success-box p { color: rgba(255,255,255,0.55); margin-bottom: 1.75rem; line-height: 1.6; }
+    .success-btn { display: inline-block; padding: 0.8rem 2rem; border-radius: 12px; background: linear-gradient(135deg,#9d4eff,#ff4fa0); color: #fff; font-size: 0.95rem; font-weight: 700; text-decoration: none; font-family: inherit; border: none; cursor: pointer; }
+
+    /* BG ORBS */
+    .bg-orbs { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.08; }
+    .orb-1 { width: 500px; height: 500px; background: #9d4eff; top: -150px; left: -100px; }
+    .orb-2 { width: 400px; height: 400px; background: #ff4fa0; bottom: -100px; right: -100px; }
+    .app-nav, .page-wrap { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+  <nav class="app-nav">
+    <a href="/index.html" class="logo">✦ AURA</a>
+    <a href="javascript:history.back()" class="back-link">← Back</a>
+  </nav>
+
+  <div class="page-wrap">
+
+    <!-- LEFT: Form -->
+    <div class="form-side">
+      <h1 class="section-heading">Choose your plan</h1>
+
+      <!-- Plan selector -->
+      <div class="plans" id="plans">
+        <label class="plan-option" data-plan="free" data-monthly="0" data-annual="0">
+          <input type="radio" name="plan" value="free"/>
+          <div class="plan-radio"><div class="plan-radio-dot"></div></div>
+          <div class="plan-details">
+            <strong>Free</strong>
+            <span>10 swipes/day · Basic matching</span>
+          </div>
+          <div class="plan-price-tag">$0</div>
+        </label>
+
+        <label class="plan-option selected" data-plan="premium" data-monthly="19" data-annual="12">
+          <div class="plan-badge-popular">Most Popular</div>
+          <input type="radio" name="plan" value="premium" checked/>
+          <div class="plan-radio"><div class="plan-radio-dot"></div></div>
+          <div class="plan-details">
+            <strong>Premium</strong>
+            <span>Unlimited swipes · AI matching · Super likes</span>
+          </div>
+          <div class="plan-price-tag" id="premium-price">$19/mo</div>
+        </label>
+
+        <label class="plan-option" data-plan="elite" data-monthly="39" data-annual="25">
+          <input type="radio" name="plan" value="elite"/>
+          <div class="plan-radio"><div class="plan-radio-dot"></div></div>
+          <div class="plan-details">
+            <strong>Elite</strong>
+            <span>Everything + Profile Boost · VIP badge</span>
+          </div>
+          <div class="plan-price-tag" id="elite-price">$39/mo</div>
+        </label>
+      </div>
+
+      <!-- Billing toggle -->
+      <div class="billing-toggle">
+        <label class="toggle-wrap">
+          <input type="checkbox" id="annual-toggle"/>
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="toggle-label">Annual billing <span class="save-badge">Save 35%</span></span>
+      </div>
+
+      <!-- Card details -->
+      <div class="form-box" id="card-form-box">
+        <h3>💳 Card Details</h3>
+        <div class="card-icons">
+          <span class="card-icon">VISA</span>
+          <span class="card-icon">MC</span>
+          <span class="card-icon">AMEX</span>
+          <span class="card-icon">PayPal</span>
+        </div>
+        <div class="form-field">
+          <label>CARDHOLDER NAME</label>
+          <input type="text" id="card-name" placeholder="John Smith" autocomplete="cc-name"/>
+        </div>
+        <div class="form-field">
+          <label>CARD NUMBER</label>
+          <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number"/>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>EXPIRY DATE</label>
+            <input type="text" id="card-expiry" placeholder="MM / YY" maxlength="7" autocomplete="cc-exp"/>
+          </div>
+          <div class="form-field">
+            <label>CVV</label>
+            <input type="text" id="card-cvv" placeholder="•••" maxlength="4" autocomplete="cc-csc"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div id="pay-error" style="color:#ff4fa0;font-size:0.85rem;margin-bottom:0.75rem;min-height:1.2rem;"></div>
+
+      <!-- Pay button -->
+      <button class="pay-btn" id="pay-btn">
+        <span>🔒</span>
+        <span id="pay-btn-label">Pay $19.00</span>
+      </button>
+      <div class="secure-note">🔒 256-bit SSL encryption · Cancel anytime</div>
+    </div>
+
+    <!-- RIGHT: Order Summary -->
+    <div class="order-summary">
+      <h3>Order Summary</h3>
+      <div class="summary-plan">
+        <div class="summary-plan-icon" id="summary-icon">✨</div>
+        <div class="summary-plan-info">
+          <strong id="summary-plan-name">Premium Plan</strong>
+          <span id="summary-billing">Billed monthly</span>
+        </div>
+      </div>
+      <div class="summary-lines">
+        <div class="summary-line"><span id="summary-line-plan">Premium (monthly)</span><span id="summary-line-price">$19.00</span></div>
+        <div class="summary-line" id="summary-discount-row" style="display:none"><span>Annual discount</span><span class="green" id="summary-discount">-$0</span></div>
+        <div class="summary-line"><span>Tax</span><span>$0.00</span></div>
+        <div class="summary-line total"><span>Total today</span><span id="summary-total">$19.00</span></div>
+      </div>
+      <ul class="features-list" id="summary-features">
+        <li>Unlimited swipes</li>
+        <li>Full AI matching engine</li>
+        <li>Unlimited messages</li>
+        <li>5 Super likes/day</li>
+        <li>See who liked you</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Success overlay -->
+  <div id="success-overlay">
+    <div class="success-box">
+      <div class="success-icon">🎉</div>
+      <h2>You're all set!</h2>
+      <p id="success-msg">Welcome to Aura Premium.<br/>Your account has been upgraded. Start swiping!</p>
+      <a href="/dashboard.html" class="success-btn">Start Matching →</a>
+    </div>
+  </div>
+
+  <script src="cursor.js"></script>
+  <script src="auth-guard.js"></script>
+  <script>
+    const PLANS = {
+      free:    { name: 'Free Plan',    icon: '🆓', monthly: 0,  annual: 0,  features: ['10 swipes per day','Basic matching','5 messages/day'] },
+      premium: { name: 'Premium Plan', icon: '✨', monthly: 19, annual: 12, features: ['Unlimited swipes','Full AI matching engine','Unlimited messages','5 Super likes/day','See who liked you'] },
+      elite:   { name: 'Elite Plan',   icon: '👑', monthly: 39, annual: 25, features: ['Everything in Premium','Daily Profile Boost','Priority matching','Concierge support','Video date planner','VIP badge'] }
+    };
+
+    let selectedPlan = 'premium';
+    let isAnnual = false;
+
+    // Pre-select plan from URL param
+    const urlPlan = new URLSearchParams(window.location.search).get('plan');
+    if (urlPlan && PLANS[urlPlan]) selectedPlan = urlPlan;
+
+    function getPrice(plan) {
+      return isAnnual ? PLANS[plan].annual : PLANS[plan].monthly;
+    }
+
+    function updateUI() {
+      const plan = PLANS[selectedPlan];
+      const price = getPrice(selectedPlan);
+      const monthlyPrice = PLANS[selectedPlan].monthly;
+      const annualSaving = isAnnual ? (monthlyPrice - price) * 12 : 0;
+
+      // Plan options
+      document.querySelectorAll('.plan-option').forEach(el => {
+        const p = el.dataset.plan;
+        el.classList.toggle('selected', p === selectedPlan);
+        const priceTag = el.querySelector('.plan-price-tag');
+        if (priceTag) {
+          const pp = getPrice(p);
+          priceTag.textContent = pp === 0 ? 'Free' : `$${pp}/mo`;
+        }
+      });
+
+      // Summary
+      document.getElementById('summary-icon').textContent = plan.icon;
+      document.getElementById('summary-plan-name').textContent = plan.name;
+      document.getElementById('summary-billing').textContent = isAnnual ? 'Billed annually' : 'Billed monthly';
+      document.getElementById('summary-line-plan').textContent = `${plan.name} (${isAnnual ? 'annual' : 'monthly'})`;
+      document.getElementById('summary-line-price').textContent = price === 0 ? 'Free' : `$${price}.00`;
+
+      const discountRow = document.getElementById('summary-discount-row');
+      if (isAnnual && annualSaving > 0) {
+        discountRow.style.display = 'flex';
+        document.getElementById('summary-discount').textContent = `-$${annualSaving.toFixed(0)}`;
+      } else {
+        discountRow.style.display = 'none';
+      }
+
+      document.getElementById('summary-total').textContent = price === 0 ? 'Free' : `$${price}.00`;
+
+      // Features
+      const fl = document.getElementById('summary-features');
+      fl.innerHTML = plan.features.map(f => `<li>${f}</li>`).join('');
+
+      // Pay button
+      const payLabel = document.getElementById('pay-btn-label');
+      const cardBox = document.getElementById('card-form-box');
+      if (price === 0) {
+        payLabel.textContent = 'Activate Free Plan';
+        cardBox.style.display = 'none';
+      } else {
+        payLabel.textContent = `Pay $${price}.00`;
+        cardBox.style.display = 'block';
+      }
+    }
+
+    // Plan click
+    document.querySelectorAll('.plan-option').forEach(el => {
+      el.addEventListener('click', () => {
+        selectedPlan = el.dataset.plan;
+        updateUI();
+      });
+    });
+
+    // Annual toggle
+    document.getElementById('annual-toggle').addEventListener('change', (e) => {
+      isAnnual = e.target.checked;
+      updateUI();
+    });
+
+    // Card number formatting
+    document.getElementById('card-number').addEventListener('input', (e) => {
+      let v = e.target.value.replace(/\D/g, '').slice(0, 16);
+      e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+    });
+
+    // Expiry formatting
+    document.getElementById('card-expiry').addEventListener('input', (e) => {
+      let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+      if (v.length >= 3) v = v.slice(0,2) + ' / ' + v.slice(2);
+      e.target.value = v;
+    });
+
+    // CVV — digits only
+    document.getElementById('card-cvv').addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+    });
+
+    // Pay
+    document.getElementById('pay-btn').addEventListener('click', () => {
+      const errEl = document.getElementById('pay-error');
+      errEl.textContent = '';
+      const price = getPrice(selectedPlan);
+
+      if (price > 0) {
+        const name   = document.getElementById('card-name').value.trim();
+        const number = document.getElementById('card-number').value.replace(/\s/g, '');
+        const expiry = document.getElementById('card-expiry').value.trim();
+        const cvv    = document.getElementById('card-cvv').value.trim();
+
+        if (!name)                    { errEl.textContent = 'Please enter the cardholder name.'; return; }
+        if (number.length < 16)       { errEl.textContent = 'Please enter a valid 16-digit card number.'; return; }
+        if (expiry.length < 7)        { errEl.textContent = 'Please enter a valid expiry date.'; return; }
+        if (cvv.length < 3)           { errEl.textContent = 'Please enter a valid CVV.'; return; }
+      }
+
+      const btn = document.getElementById('pay-btn');
+      btn.disabled = true;
+      document.getElementById('pay-btn-label').textContent = 'Processing...';
+
+      // Simulate payment processing (replace with real payment gateway)
+      setTimeout(() => {
+        const plan = PLANS[selectedPlan];
+        document.getElementById('success-msg').textContent =
+          price === 0
+            ? `Welcome to Aura! Your free account is ready.`
+            : `Welcome to Aura ${plan.name.replace(' Plan','')}!\nYour account has been upgraded. Start swiping!`;
+        document.getElementById('success-overlay').classList.add('active');
+        btn.disabled = false;
+        document.getElementById('pay-btn-label').textContent = `Pay $${price}.00`;
+      }, 1800);
+    });
+
+    // Init
+    updateUI();
+    if (urlPlan && PLANS[urlPlan]) {
+      document.querySelector(`.plan-option[data-plan="${urlPlan}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  </script>
+</body>
+</html>
